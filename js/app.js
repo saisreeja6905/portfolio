@@ -1,5 +1,6 @@
 import {
   PROFILE,
+  DOMAIN_SECTIONS,
   CAREER_DOMAINS,
   PROJECTS,
   SKILL_GROUPS,
@@ -9,17 +10,16 @@ import {
 } from "./data.js";
 
 const DOMAIN_LABELS = {
-  cybersecurity: "Cybersecurity",
   "ai-ml": "AI & ML",
+  cybersecurity: "Cybersecurity",
+  "software-dev": "Software Eng",
   "data-analytics": "Data Analytics",
-  "software-dev": "Software Dev",
 };
 
 const state = {
   domain: "all",
   tech: "all",
   query: "",
-  lens: "cybersecurity",
 };
 
 const esc = (str = "") =>
@@ -45,7 +45,73 @@ function showToast(message) {
 }
 
 /* ==========================================================================
-   Top-layer <dialog> helpers (per modern-web-guidance)
+   Light / Dark Theme Toggle (per modern-web-guidance dark-mode-toggle)
+   ========================================================================== */
+function getMetaScheme() {
+  return document.querySelector('meta[name="color-scheme"]');
+}
+
+function getEffectiveScheme() {
+  const content = getMetaScheme()?.content || "light dark";
+  if (content === "light" || content === "dark") return content;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function updateThemeAriaLabel() {
+  const btn = document.getElementById("themeToggle");
+  if (!btn) return;
+  const target = getEffectiveScheme() === "dark" ? "light" : "dark";
+  btn.setAttribute("aria-label", `Switch to ${target} theme`);
+  btn.setAttribute("title", `Switch to ${target} theme`);
+}
+
+function initThemeToggle(onSchemeChange) {
+  const btn = document.getElementById("themeToggle");
+  const osDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  btn?.addEventListener("click", () => {
+    const meta = getMetaScheme();
+    if (!meta) return;
+    const currentRendered = getEffectiveScheme();
+    const target = currentRendered === "dark" ? "light" : "dark";
+    const osScheme = osDark.matches ? "dark" : "light";
+
+    // Only store when diverging from OS preference; otherwise revert to system
+    try {
+      if (target !== osScheme) {
+        localStorage.setItem("color-scheme", target);
+        meta.content = target;
+      } else {
+        localStorage.removeItem("color-scheme");
+        meta.content = "light dark";
+      }
+    } catch {
+      meta.content = target;
+    }
+
+    updateThemeAriaLabel();
+    onSchemeChange?.();
+  });
+
+  osDark.addEventListener("change", () => {
+    updateThemeAriaLabel();
+    onSchemeChange?.();
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== "color-scheme") return;
+    const meta = getMetaScheme();
+    if (!meta) return;
+    meta.content = event.newValue === "light" || event.newValue === "dark" ? event.newValue : "light dark";
+    updateThemeAriaLabel();
+    onSchemeChange?.();
+  });
+
+  updateThemeAriaLabel();
+}
+
+/* ==========================================================================
+   Top-layer <dialog> helpers
    ========================================================================== */
 let supportsDisplayTransition;
 function canTransitionDisplay() {
@@ -85,18 +151,14 @@ async function closeTopLayer(dialog) {
 }
 
 function setupDialogs() {
-  const dialogs = document.querySelectorAll("dialog");
-  dialogs.forEach((dialog) => {
+  document.querySelectorAll("dialog").forEach((dialog) => {
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       closeTopLayer(dialog);
     });
-
     dialog.addEventListener("close", () => {
       dialog.returnValue = "";
     });
-
-    // Fallback for browsers without closedby="any"
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const isOutside = (e) => {
         const r = dialog.getBoundingClientRect();
@@ -121,52 +183,12 @@ function setupDialogs() {
 }
 
 /* ==========================================================================
-   Hero Domain Lens Console
-   ========================================================================== */
-function renderLens() {
-  const info = CAREER_DOMAINS.find((d) => d.id === state.lens) || CAREER_DOMAINS[1];
-  const labelEl = document.getElementById("lensLabel");
-  const summaryEl = document.getElementById("lensSummary");
-  const rolesEl = document.getElementById("lensRoles");
-  const jumpText = document.getElementById("lensJumpText");
-
-  document.querySelectorAll(".lens-btn").forEach((btn) => {
-    btn.setAttribute("aria-pressed", String(btn.dataset.lens === state.lens));
-  });
-
-  labelEl.textContent = info.label;
-  summaryEl.textContent = info.summary;
-  rolesEl.innerHTML = info.roles.map((r) => `<span>${esc(r)}</span>`).join("");
-  jumpText.textContent = `Filter projects by ${info.shortLabel}`;
-}
-
-function initLens() {
-  document.querySelectorAll(".lens-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.lens = btn.dataset.lens;
-      renderLens();
-    });
-  });
-
-  document.getElementById("lensJumpBtn")?.addEventListener("click", () => {
-    state.domain = state.lens;
-    state.tech = "all";
-    document.getElementById("techSelect").value = "all";
-    updateFilterTabs();
-    renderProjects();
-    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-  });
-
-  renderLens();
-}
-
-/* ==========================================================================
-   Ambient Hero Network Canvas (respects reduced motion + pause toggle)
+   Ambient Hero Network Canvas (theme-aware + reduced motion + pause toggle)
    ========================================================================== */
 function initHeroCanvas() {
   const canvas = document.getElementById("heroCanvas");
   const toggleBtn = document.getElementById("motionToggle");
-  if (!canvas || !canvas.getContext) return;
+  if (!canvas || !canvas.getContext) return () => {};
 
   const ctx = canvas.getContext("2d");
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -194,12 +216,12 @@ function initHeroCanvas() {
     canvas.height = Math.max(1, Math.floor(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const count = Math.min(44, Math.max(18, Math.floor(width / 34)));
+    const count = Math.min(42, Math.max(18, Math.floor(width / 34)));
     nodes = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.28,
-      vy: (Math.random() - 0.5) * 0.28,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
       r: i % 5 === 0 ? 2.2 : 1.4,
       cyan: i % 3 === 0,
     }));
@@ -207,6 +229,7 @@ function initHeroCanvas() {
   }
 
   function drawFrame() {
+    const isDark = getEffectiveScheme() === "dark";
     ctx.clearRect(0, 0, width, height);
     const maxDist = 148;
 
@@ -214,14 +237,16 @@ function initHeroCanvas() {
       const a = nodes[i];
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j];
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const dist = Math.hypot(dx, dy);
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
         if (dist < maxDist) {
-          const alpha = (1 - dist / maxDist) * 0.22;
+          const alpha = (1 - dist / maxDist) * (isDark ? 0.22 : 0.28);
           ctx.strokeStyle = a.cyan
-            ? `rgba(34, 211, 238, ${alpha.toFixed(3)})`
-            : `rgba(59, 130, 246, ${alpha.toFixed(3)})`;
+            ? isDark
+              ? `rgba(34, 211, 238, ${alpha.toFixed(3)})`
+              : `rgba(8, 145, 178, ${alpha.toFixed(3)})`
+            : isDark
+              ? `rgba(59, 130, 246, ${alpha.toFixed(3)})`
+              : `rgba(37, 99, 235, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -232,7 +257,9 @@ function initHeroCanvas() {
     }
 
     for (const n of nodes) {
-      ctx.fillStyle = n.cyan ? "rgba(34, 211, 238, 0.72)" : "rgba(96, 165, 250, 0.68)";
+      ctx.fillStyle = n.cyan
+        ? isDark ? "rgba(34, 211, 238, 0.72)" : "rgba(8, 145, 178, 0.72)"
+        : isDark ? "rgba(96, 165, 250, 0.68)" : "rgba(37, 99, 235, 0.7)";
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
       ctx.fill();
@@ -300,16 +327,102 @@ function initHeroCanvas() {
   updateToggleUI();
   resize();
   start();
+  return drawFrame;
 }
 
 /* ==========================================================================
-   Projects Showcase & Filters
+   Dedicated Four Domain-Specific Sections (canonical project references)
+   ========================================================================== */
+function renderDomainSections() {
+  const stack = document.getElementById("domainsStack");
+  const projectMap = new Map(PROJECTS.map((p) => [p.id, p]));
+
+  stack.innerHTML = DOMAIN_SECTIONS.map((domain) => {
+    const linkedProjects = domain.projectIds
+      .map((id) => projectMap.get(id))
+      .filter(Boolean);
+
+    return `
+      <article class="domain-module reveal" id="${esc(domain.sectionId)}" data-accent="${esc(domain.accent)}" aria-labelledby="title-${esc(domain.id)}">
+        <div class="domain-module-head">
+          <div>
+            <div class="domain-module-title-row">
+              <span class="track-num">${esc(domain.number)}</span>
+              <h3 id="title-${esc(domain.id)}">${esc(domain.label)}</h3>
+              <span class="tag ${domain.accent === "cyan" ? "tag-cyan" : "tag-accent"}">${linkedProjects.length} Canonical Project${linkedProjects.length !== 1 ? "s" : ""}</span>
+            </div>
+            <p class="domain-module-summary">${esc(domain.summary)}</p>
+            <div class="domain-roles-row">
+              ${domain.roles.map((r) => `<span class="tag">${esc(r)}</span>`).join("")}
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-filter-domain="${esc(domain.id)}">
+            Filter in Showcase →
+          </button>
+        </div>
+
+        <div class="domain-skills-bar">
+          <span class="mini-label">Verified Skills &amp; Technologies</span>
+          <div class="chip-row">
+            ${domain.skills.map((s) => `<span class="skill-chip">${esc(s)}</span>`).join("")}
+          </div>
+        </div>
+
+        <div>
+          <span class="mini-label">Relevant Canonical Projects (Click for Full Technical Breakdown)</span>
+          <div class="domain-projects-list">
+            ${linkedProjects
+              .map((p) => {
+                const others = p.categories
+                  .filter((c) => c !== domain.id)
+                  .map((c) => DOMAIN_LABELS[c]);
+                return `
+                  <div class="domain-proj-card">
+                    <div class="domain-proj-top">
+                      <h4>${esc(p.name)}</h4>
+                      <span class="tag">${esc(p.language)}</span>
+                    </div>
+                    <p>${esc(p.summary)}</p>
+                    <div class="domain-proj-meta">
+                      <span class="cross-domain-note">${
+                        others.length > 0 ? `Also in: ${esc(others.join(", "))}` : esc(p.scope)
+                      }</span>
+                      <button type="button" class="text-link-btn" data-open-project="${esc(p.id)}">View details</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  stack.querySelectorAll("[data-open-project]").forEach((btn) => {
+    btn.addEventListener("click", () => openProjectModal(btn.dataset.openProject));
+  });
+
+  stack.querySelectorAll("[data-filter-domain]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.domain = btn.dataset.filterDomain;
+      state.tech = "all";
+      state.query = "";
+      document.getElementById("techSelect").value = "all";
+      document.getElementById("projectSearch").value = "";
+      updateFilterTabs();
+      renderProjects();
+      document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+}
+
+/* ==========================================================================
+   Canonical Project Showcase & Filters
    ========================================================================== */
 function getAllTechs() {
   const counts = new Map();
-  PROJECTS.forEach((p) => {
-    p.tech.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1));
-  });
+  PROJECTS.forEach((p) => p.tech.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
   return [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([name]) => name);
@@ -380,7 +493,7 @@ function getFilteredProjects() {
   return PROJECTS.filter((p) => {
     const matchDomain = state.domain === "all" || p.categories.includes(state.domain);
     const matchTech = state.tech === "all" || p.tech.includes(state.tech);
-    const haystack = `${p.name} ${p.subtitle} ${p.summary} ${p.tech.join(" ")} ${p.scope}`.toLowerCase();
+    const haystack = `${p.name} ${p.subtitle} ${p.summary} ${p.problem} ${p.objective} ${p.tech.join(" ")} ${p.scope}`.toLowerCase();
     const matchQuery = !state.query || haystack.includes(state.query);
     return matchDomain && matchTech && matchQuery;
   });
@@ -414,7 +527,7 @@ function renderMediaBlock(project) {
             )
             .join("")}
         </div>
-        <span class="media-kind">Architecture overview</span>
+        <span class="media-kind">Architecture overview · no demo hosted</span>
       </div>
     </div>
   `;
@@ -428,13 +541,13 @@ function renderProjects() {
 
   const isFiltered = state.domain !== "all" || state.tech !== "all" || state.query !== "";
   resetBtn.hidden = !isFiltered;
-  countEl.textContent = `Showing ${items.length} of ${PROJECTS.length} repositories`;
+  countEl.textContent = `Showing ${items.length} of ${PROJECTS.length} canonical repositories`;
 
   if (items.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
         <p style="font-size: 1rem; color: var(--text); margin-block-end: 0.4rem;">No repositories match the current filter.</p>
-        <p style="font-size: 0.86rem;">Try clearing your search keyword or switching to All Domains.</p>
+        <p style="font-size: 0.86rem;">Clear your search keyword or switch back to All Domains.</p>
       </div>
     `;
     return;
@@ -445,12 +558,12 @@ function renderProjects() {
       const visibleTags = p.tech.slice(0, 5);
       const extraCount = p.tech.length - visibleTags.length;
       return `
-        <article class="project-card" data-domain="${esc(p.primaryCategory)}">
+        <article class="project-card" id="proj-${esc(p.id)}" data-domain="${esc(p.primaryCategory)}">
           ${renderMediaBlock(p)}
 
           <div class="project-header">
             <div class="project-cat-row">
-              <span class="project-domain-tag">${esc(DOMAIN_LABELS[p.primaryCategory] || p.primaryCategory)}</span>
+              <span class="project-domain-tag">${esc(p.categories.map((c) => DOMAIN_LABELS[c]).join(" · "))}</span>
               <span class="project-date">${esc(p.updated)}</span>
             </div>
             <h3 class="project-title">${esc(p.name)}</h3>
@@ -459,6 +572,7 @@ function renderProjects() {
 
           <div class="project-body">
             <p class="project-desc">${esc(p.summary)}</p>
+            <p class="project-spec-line"><strong>Objective:</strong> ${esc(p.objective)}</p>
             ${
               p.metricsHighlight
                 ? `<span class="project-highlight">${esc(p.metricsHighlight)}</span>`
@@ -472,7 +586,7 @@ function renderProjects() {
           </div>
 
           <div class="project-footer">
-            <button type="button" class="btn btn-secondary btn-sm" data-open-project="${esc(p.id)}">Details</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-open-project="${esc(p.id)}">Technical Details</button>
             <a class="btn btn-ghost btn-sm" href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer" aria-label="View ${esc(p.name)} on GitHub">
               <span>GitHub</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
@@ -488,6 +602,9 @@ function renderProjects() {
   });
 }
 
+/* ==========================================================================
+   Canonical Project Details Modal (all 8 technical presentation fields)
+   ========================================================================== */
 function openProjectModal(projectId) {
   const project = PROJECTS.find((p) => p.id === projectId);
   if (!project) return;
@@ -502,34 +619,37 @@ function openProjectModal(projectId) {
   document.getElementById("projectDialogRepoLink").href = project.repoUrl;
 
   const body = document.getElementById("projectDialogBody");
-  let galleryHtml = "";
+  let mediaHtml = "";
 
   if (project.screenshots && project.screenshots.length > 0) {
     const first = project.screenshots[0];
-    galleryHtml = `
-      <div class="dialog-gallery">
-        <div class="gallery-main">
-          <img id="galleryActiveImg" src="${esc(first.src)}" alt="${esc(first.alt)}">
+    mediaHtml = `
+      <div class="detail-block">
+        <h2>Screenshots</h2>
+        <div class="dialog-gallery">
+          <div class="gallery-main">
+            <img id="galleryActiveImg" src="${esc(first.src)}" alt="${esc(first.alt)}">
+          </div>
+          <div class="gallery-caption" id="galleryActiveCaption">${esc(first.caption)}</div>
+          ${
+            project.screenshots.length > 1
+              ? `<div class="gallery-thumbs">
+                  ${project.screenshots
+                    .map(
+                      (s, idx) =>
+                        `<button type="button" class="gallery-thumb" data-shot-idx="${idx}" aria-pressed="${idx === 0}">${esc(s.caption)}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
         </div>
-        <div class="gallery-caption" id="galleryActiveCaption">${esc(first.caption)}</div>
-        ${
-          project.screenshots.length > 1
-            ? `<div class="gallery-thumbs">
-                ${project.screenshots
-                  .map(
-                    (s, idx) =>
-                      `<button type="button" class="gallery-thumb" data-shot-idx="${idx}" aria-pressed="${idx === 0}">${esc(s.caption)}</button>`
-                  )
-                  .join("")}
-              </div>`
-            : ""
-        }
       </div>
     `;
   } else {
-    galleryHtml = `
+    mediaHtml = `
       <div class="detail-block">
-        <h2>System Pipeline / Architecture</h2>
+        <h2>Implementation Flow (No Screenshots / Hosted Demo)</h2>
         <div class="detail-arch-row">
           ${project.architecture
             .map(
@@ -545,29 +665,51 @@ function openProjectModal(projectId) {
   }
 
   body.innerHTML = `
-    ${galleryHtml}
-    <div class="detail-block">
-      <h2>Overview &amp; Problem Statement</h2>
-      <p style="margin-block-end: 0.55rem;">${esc(project.summary)}</p>
-      <p style="color: var(--text-muted);">${esc(project.problem)}</p>
+    ${mediaHtml}
+    <div class="detail-two-col">
+      <div class="detail-callout">
+        <div class="detail-block">
+          <h2>Problem Statement</h2>
+          <p>${esc(project.problem)}</p>
+        </div>
+      </div>
+      <div class="detail-callout">
+        <div class="detail-block">
+          <h2>Objective</h2>
+          <p>${esc(project.objective)}</p>
+        </div>
+      </div>
     </div>
-    ${
-      project.metricsHighlight
-        ? `<div class="detail-block"><h2>Verified Highlight</h2><p style="color: #a5f3fc; font-family: var(--font-mono); font-size: 0.84rem;">${esc(project.metricsHighlight)}</p></div>`
-        : ""
-    }
+
+    <div class="detail-block">
+      <h2>Implementation Overview</h2>
+      <p>${esc(project.implementation)}</p>
+    </div>
+
     <div class="detail-block">
       <h2>Key Features</h2>
       <ul class="bullet-list">
         ${project.features.map((f) => `<li>${esc(f)}</li>`).join("")}
       </ul>
     </div>
-    <div class="detail-block">
-      <h2>Implementation Details</h2>
-      <p>${esc(project.implementation)}</p>
+
+    <div class="detail-two-col">
+      <div class="detail-callout is-results">
+        <div class="detail-block">
+          <h2>Verified Results</h2>
+          <p>${esc(project.results)}</p>
+        </div>
+      </div>
+      <div class="detail-callout is-limits">
+        <div class="detail-block">
+          <h2>Limitations</h2>
+          <p>${esc(project.limitations)}</p>
+        </div>
+      </div>
     </div>
+
     <div class="detail-block">
-      <h2>Technologies Used</h2>
+      <h2>Technologies Actually Used</h2>
       <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
         ${project.tech.map((t) => `<span class="tag tag-accent">${esc(t)}</span>`).join("")}
       </div>
@@ -592,18 +734,17 @@ function openProjectModal(projectId) {
 }
 
 /* ==========================================================================
-   Static Content Sections (Skills, Experience, Research, Certs, Resume)
+   Skills, Experience, Research, Certs & Resume Sheet
    ========================================================================== */
 function renderSkills() {
-  const el = document.getElementById("skillsGrid");
-  el.innerHTML = SKILL_GROUPS.map(
+  document.getElementById("skillsGrid").innerHTML = SKILL_GROUPS.map(
     (g) => `
       <div class="skill-group" data-accent="${esc(g.accent)}">
         <div class="skill-group-head">
           <h3>${esc(g.title)}</h3>
           <span class="skill-dot" aria-hidden="true"></span>
         </div>
-        <div class="skill-list">
+        <div class="chip-row">
           ${g.items.map((item) => `<span class="skill-chip">${esc(item)}</span>`).join("")}
         </div>
       </div>
@@ -612,8 +753,7 @@ function renderSkills() {
 }
 
 function renderExperience() {
-  const el = document.getElementById("experienceTimeline");
-  el.innerHTML = EXPERIENCE.map(
+  document.getElementById("experienceTimeline").innerHTML = EXPERIENCE.map(
     (exp) => `
       <article class="timeline-item">
         <div class="timeline-top">
@@ -634,8 +774,7 @@ function renderExperience() {
 }
 
 function renderPublication() {
-  const el = document.getElementById("publicationCard");
-  el.innerHTML = `
+  document.getElementById("publicationCard").innerHTML = `
     <div class="pub-meta-top">
       <span class="tag tag-accent">Journal Publication · ${esc(PUBLICATION.year)}</span>
       <span class="tag">${esc(PUBLICATION.volume)}</span>
@@ -649,8 +788,7 @@ function renderPublication() {
 }
 
 function renderCertifications() {
-  const el = document.getElementById("certsGrid");
-  el.innerHTML = CERTIFICATIONS.map(
+  document.getElementById("certsGrid").innerHTML = CERTIFICATIONS.map(
     (c) => `
       <article class="cert-card">
         <div class="cert-top">
@@ -667,12 +805,12 @@ function renderCertifications() {
 }
 
 function renderResumeSheet() {
-  const sheet = document.getElementById("resumeSheet");
-  const flagship = PROJECTS.slice(0, 6);
-  sheet.innerHTML = `
+  const flagship = PROJECTS.slice(0, 8);
+  document.getElementById("resumeSheet").innerHTML = `
     <div>
-      <strong style="font-family: var(--font-display); font-size: 1.25rem; display: block;">${esc(PROFILE.name)}</strong>
-      <span style="font-size: 0.84rem; color: var(--text-muted);">${esc(PROFILE.location)} · ${esc(PROFILE.email)} · github.com/${esc(PROFILE.githubHandle)} · linkedin.com/${esc(PROFILE.linkedinHandle)}</span>
+      <strong style="font-family: var(--font-display); font-size: 1.24rem; display: block;">${esc(PROFILE.name)}</strong>
+      <span style="font-size: 0.82rem; color: var(--accent-2); display: block; margin-block: 0.15rem;">${esc(PROFILE.identityLine)}</span>
+      <span style="font-size: 0.81rem; color: var(--text-muted);">${esc(PROFILE.location)} · ${esc(PROFILE.email)} · github.com/${esc(PROFILE.githubHandle)} · linkedin.com/${esc(PROFILE.linkedinHandle)}</span>
     </div>
     <div>
       <h2>Education</h2>
@@ -688,12 +826,18 @@ function renderResumeSheet() {
       ).join("")}
     </div>
     <div>
-      <h2>Selected Projects (13 Total on GitHub)</h2>
+      <h2>Core Projects (13 Active Repositories on GitHub)</h2>
       ${flagship
         .map(
-          (p) => `<div class="resume-entry"><strong>${esc(p.name)} (${esc(DOMAIN_LABELS[p.primaryCategory])})</strong><span>${esc(p.summary)}</span></div>`
+          (p) => `<div class="resume-entry"><strong>${esc(p.name)} (${esc(p.categories.map((c) => DOMAIN_LABELS[c]).join(" / "))})</strong><span>${esc(p.summary)}</span></div>`
         )
         .join("")}
+    </div>
+    <div>
+      <h2>Skills by Domain</h2>
+      ${SKILL_GROUPS.map(
+        (g) => `<div class="resume-entry"><strong>${esc(g.title)}</strong><span>${esc(g.items.join(", "))}</span></div>`
+      ).join("")}
     </div>
     <div>
       <h2>Research Publication</h2>
@@ -704,7 +848,7 @@ function renderResumeSheet() {
     </div>
     <div>
       <h2>Certifications</h2>
-      <span style="font-size: 0.84rem; color: var(--text-secondary);">
+      <span style="font-size: 0.82rem; color: var(--text-secondary);">
         ${CERTIFICATIONS.map((c) => `${esc(c.title)} (${esc(c.issuer)})`).join(" · ")}
       </span>
     </div>
@@ -712,7 +856,7 @@ function renderResumeSheet() {
 }
 
 /* ==========================================================================
-   Navigation, Scrollspy, Reveals, Copy & Contact Composer
+   Navigation, Scrollspy, Reveals & Contact
    ========================================================================== */
 function initNavigation() {
   const header = document.getElementById("siteHeader");
@@ -720,9 +864,7 @@ function initNavigation() {
 
   window.addEventListener(
     "scroll",
-    () => {
-      header.classList.toggle("is-scrolled", window.scrollY > 24);
-    },
+    () => header.classList.toggle("is-scrolled", window.scrollY > 24),
     { passive: true }
   );
 
@@ -740,14 +882,12 @@ function initNavigation() {
     resumeDialog?.showModal();
   };
   document.getElementById("navResumeBtn")?.addEventListener("click", openResume);
-  document.getElementById("heroResumeBtn")?.addEventListener("click", openResume);
+  document.getElementById("sectionResumeBtn")?.addEventListener("click", openResume);
   document.getElementById("mobileResumeBtn")?.addEventListener("click", openResume);
   document.getElementById("printResumeBtn")?.addEventListener("click", () => window.print());
 
-  // Scrollspy active link highlight
   const sections = [...document.querySelectorAll("main section[id]")].filter((s) => s.id !== "top");
-  const navAnchors = [...document.querySelectorAll("#navLinks a, #mobileNavLinks a")];
-
+  const navAnchors = [...document.querySelectorAll("#navLinks a")];
   const spy = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -758,7 +898,7 @@ function initNavigation() {
         });
       });
     },
-    { rootMargin: "-28% 0px -60% 0px", threshold: 0 }
+    { rootMargin: "-26% 0px -62% 0px", threshold: 0 }
   );
   sections.forEach((s) => spy.observe(s));
 }
@@ -779,7 +919,7 @@ function initReveals() {
         }
       });
     },
-    { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+    { threshold: 0.06, rootMargin: "0px 0px -30px 0px" }
   );
   reveals.forEach((el) => io.observe(el));
 }
@@ -806,16 +946,15 @@ function initContact() {
   });
 }
 
-/* ==========================================================================
-   Init
-   ========================================================================== */
 function init() {
   document.getElementById("statProjects").textContent = String(PROJECTS.length);
-  document.getElementById("statDomains").textContent = String(PROFILE.stats.careerDomains);
+  document.getElementById("statDomains").textContent = String(DOMAIN_SECTIONS.length);
   document.getElementById("statCerts").textContent = String(CERTIFICATIONS.length);
 
   setupDialogs();
-  initLens();
+  const redrawCanvas = initHeroCanvas();
+  initThemeToggle(redrawCanvas);
+  renderDomainSections();
   buildFilterControls();
   renderProjects();
   renderSkills();
@@ -826,7 +965,6 @@ function init() {
   initNavigation();
   initReveals();
   initContact();
-  initHeroCanvas();
 }
 
 init();

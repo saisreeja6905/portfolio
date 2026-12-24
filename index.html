@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#080B12">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
 
-  <title>Chindukuru Sai Sreeja | Cybersecurity, AI/ML, Data & Software Engineering</title>
-  <meta name="description" content="Portfolio of Chindukuru Sai Sreeja — B.Tech CSE (IoT & Cyber Security). Projects across Cybersecurity (Splunk SIEM, PhishScope, Insider Threat), AI/ML (NLP, Gemini NL-to-SQL), Data Analytics, and Full-Stack Software Development.">
-  <meta name="keywords" content="Chindukuru Sai Sreeja, Cybersecurity Analyst, SOC Analyst, Splunk, AI ML Engineer, Data Analyst, Software Developer, MERN, Python, Flask, Portfolio">
+  <title>Chindukuru Sai Sreeja | AI/ML | Cybersecurity | Software Engineering | Data Analytics</title>
+  <meta name="description" content="Multi-domain technology portfolio of Chindukuru Sai Sreeja — B.Tech CSE (IoT & Cyber Security). Verified projects, skills, internships, and research across AI/ML, Cybersecurity, Software Engineering, and Data Analytics.">
+  <meta name="keywords" content="Chindukuru Sai Sreeja, AI ML Engineer, Cybersecurity Analyst, Security Engineer, Software Engineer, Python Developer, Java Developer, Data Analyst, Splunk, Portfolio">
   <meta name="author" content="Chindukuru Sai Sreeja">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://saisreeja6905.github.io/portfolio/">
@@ -16,14 +23,14 @@
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://saisreeja6905.github.io/portfolio/">
-  <meta property="og:title" content="Chindukuru Sai Sreeja — Cybersecurity · AI/ML · Data · Software">
-  <meta property="og:description" content="Securing systems, engineering intelligent software, and turning complex data into decisions. Explore 13 verified GitHub projects, research, experience, and certifications.">
+  <meta property="og:title" content="Chindukuru Sai Sreeja — AI/ML | Cybersecurity | Software Engineering | Data Analytics">
+  <meta property="og:description" content="Multi-domain portfolio showcasing 13 verified GitHub projects across AI/ML, Cybersecurity, Software Engineering, and Data Analytics.">
   <meta property="og:image" content="https://saisreeja6905.github.io/portfolio/assets/screenshots/phishscope-assessment.png">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Chindukuru Sai Sreeja — Cybersecurity · AI/ML · Data · Software">
-  <meta name="twitter:description" content="13 verified projects across SOC/SIEM, AI/ML, Data Analytics, and Full-Stack Development.">
+  <meta name="twitter:title" content="Chindukuru Sai Sreeja — Multi-Domain Technology Portfolio">
+  <meta name="twitter:description" content="AI/ML | Cybersecurity | Software Engineering | Data Analytics — 13 verified GitHub projects, research, internships, and certifications.">
   <meta name="twitter:image" content="https://saisreeja6905.github.io/portfolio/assets/screenshots/phishscope-assessment.png">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -56,13 +63,15 @@
       "https://linkedin.com/in/saisreejachindukuru"
     ],
     "knowsAbout": [
+      "AI/ML Engineering",
       "Cybersecurity",
+      "Software Engineering",
+      "Data Analytics",
       "SOC Analysis",
       "Splunk SIEM",
-      "Machine Learning",
-      "Generative AI",
-      "Data Analytics",
-      "Full-Stack Software Development"
+      "Python",
+      "Java",
+      "Generative AI"
     ]
   }
   </script>
@@ -80,21 +89,33 @@
 
       <nav aria-label="Primary navigation">
         <ul class="nav-links" id="navLinks">
-          <li><a href="#about">About</a></li>
+          <li><a href="#domains">Domains</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#skills">Skills</a></li>
           <li><a href="#experience">Experience</a></li>
           <li><a href="#research">Research</a></li>
           <li><a href="#certifications">Certifications</a></li>
+          <li><a href="#resume">Resume</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme" title="Toggle light / dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
         <button type="button" class="btn btn-secondary btn-sm" id="navResumeBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
           <span>Resume</span>
         </button>
+
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-controls="mobileNavDialog">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -112,7 +133,7 @@
         <div>
           <div class="hero-eyebrow">
             <span class="status-dot" aria-hidden="true"></span>
-            <span>Cybersecurity · AI/ML · Data · Software</span>
+            <span>AI/ML | Cybersecurity | Software Engineering | Data Analytics</span>
           </div>
 
           <h1 class="hero-name" id="hero-name">
@@ -121,23 +142,20 @@
           </h1>
 
           <p class="hero-headline">
-            Securing systems, engineering intelligent software, and turning complex data into decisions.
+            Building intelligent applications, defending systems, engineering full-stack software, and turning data into clear decisions.
           </p>
 
           <p class="hero-intro">
-            B.Tech CSE graduate specializing in IoT &amp; Cyber Security with 13 verified GitHub projects spanning Splunk SIEM monitoring, phishing and insider threat detection, explainable NLP/LLM systems, data analytics, and full-stack web engineering.
+            Computer Science graduate specializing in <strong>IoT &amp; Cyber Security</strong> with practical development experience across AI/ML pipelines, SOC/SIEM security workflows, full-stack web engineering, and exploratory data analytics — passionate about solving real problems with well-documented, dependable technology solutions.
           </p>
 
           <div class="hero-cta">
-            <a class="btn btn-primary" href="#projects">
-              <span>View Projects</span>
+            <a class="btn btn-primary" href="#domains">
+              <span>Explore 4 Domains</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
-            <button type="button" class="btn btn-secondary" id="heroResumeBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-              <span>Download Resume</span>
-            </button>
-            <a class="btn btn-ghost" href="#contact">Contact</a>
+            <a class="btn btn-secondary" href="#projects">All Projects (13)</a>
+            <a class="btn btn-ghost" href="#resume">Resume</a>
           </div>
 
           <div class="hero-social">
@@ -157,131 +175,75 @@
           </div>
         </div>
 
-        <!-- Interactive Multi-Domain Lens Panel -->
-        <aside class="telemetry-panel" aria-label="Career domain focus explorer">
-          <div class="telemetry-head">
-            <span class="telemetry-title">Role Focus Explorer</span>
-            <button type="button" class="telemetry-badge" id="motionToggle" aria-label="Pause ambient background motion" title="Toggle ambient motion">Live Grid</button>
+        <!-- Direct Navigation to All 4 Career Paths -->
+        <aside class="track-panel" aria-label="Navigate by target career path">
+          <div class="track-panel-head">
+            <span class="track-panel-title">Career Tracks</span>
+            <button type="button" class="motion-badge" id="motionToggle" aria-label="Pause ambient background motion" title="Toggle ambient motion">Live Grid</button>
           </div>
-          <div class="telemetry-body">
-            <div class="telemetry-tabs" id="lensTabs" role="group" aria-label="Switch career domain focus">
-              <button type="button" class="lens-btn" data-lens="cybersecurity" aria-pressed="true">Cybersecurity</button>
-              <button type="button" class="lens-btn" data-lens="ai-ml" aria-pressed="false">AI &amp; ML</button>
-              <button type="button" class="lens-btn" data-lens="data-analytics" aria-pressed="false">Data &amp; Analytics</button>
-              <button type="button" class="lens-btn" data-lens="software-dev" aria-pressed="false">Software Dev</button>
+          <nav class="track-list" aria-label="Four career domain tracks">
+            <a class="track-link" href="#domain-ai-ml">
+              <span class="track-num">01</span>
+              <span><strong>AI/ML Engineer</strong><small>NLP, LLMs, anomaly detection &amp; evaluation</small></span>
+              <span class="track-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="track-link" href="#domain-cybersecurity">
+              <span class="track-num">02</span>
+              <span><strong>Cybersecurity Analyst / Security Engineer</strong><small>Splunk SIEM, phishing triage &amp; insider threats</small></span>
+              <span class="track-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="track-link" href="#domain-software">
+              <span class="track-num">03</span>
+              <span><strong>Software Engineer / Python or Java Dev</strong><small>MERN, Flask, Django, REST APIs &amp; auth</small></span>
+              <span class="track-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="track-link" href="#domain-data">
+              <span class="track-num">04</span>
+              <span><strong>Data Analyst</strong><small>SQL, Pandas EDA, reporting &amp; visualization</small></span>
+              <span class="track-arrow" aria-hidden="true">→</span>
+            </a>
+          </nav>
+          <div class="track-metrics">
+            <div class="metric-box">
+              <span class="metric-val" id="statProjects">13</span>
+              <span class="metric-label">Projects</span>
             </div>
-
-            <div class="lens-detail" id="lensDetail" aria-live="polite">
-              <div class="lens-detail-label" id="lensLabel">Cybersecurity</div>
-              <p id="lensSummary"></p>
-              <div class="lens-roles" id="lensRoles"></div>
+            <div class="metric-box">
+              <span class="metric-val" id="statDomains">4</span>
+              <span class="metric-label">Domains</span>
             </div>
-
-            <div class="telemetry-metrics">
-              <div class="metric-box">
-                <span class="metric-val" id="statProjects">13</span>
-                <span class="metric-label">Projects</span>
-              </div>
-              <div class="metric-box">
-                <span class="metric-val" id="statDomains">4</span>
-                <span class="metric-label">Domains</span>
-              </div>
-              <div class="metric-box">
-                <span class="metric-val" id="statCerts">7</span>
-                <span class="metric-label">Certs</span>
-              </div>
+            <div class="metric-box">
+              <span class="metric-val" id="statCerts">7</span>
+              <span class="metric-label">Certs</span>
             </div>
-
-            <button type="button" class="telemetry-jump" id="lensJumpBtn">
-              <span id="lensJumpText">Filter projects by Cybersecurity</span>
-              <span aria-hidden="true">→</span>
-            </button>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- About -->
-    <section class="section" id="about" aria-labelledby="about-heading">
+    <!-- Dedicated 4 Domain-Specific Sections -->
+    <section class="section" id="domains" aria-labelledby="domains-heading">
       <div class="container">
         <div class="section-head reveal">
-          <span class="section-kicker">01 / Profile</span>
-          <h2 class="section-title" id="about-heading">One engineering foundation, four complementary tracks.</h2>
+          <span class="section-kicker">01 / Multi-Domain Focus</span>
+          <h2 class="section-title" id="domains-heading">Four Career Domains, One Cohesive Engineering Profile</h2>
           <p class="section-desc">
-            I approach technical problems across the full lifecycle — instrumenting security logs, modeling patterns with ML, validating insights in data, and shipping dependable software.
+            Explore verified skills and relevant implementations organized specifically for each hiring track. Cross-domain projects reference their single canonical entry below — zero duplicate pages or inflated claims.
           </p>
         </div>
 
-        <div class="about-grid">
-          <div class="about-card reveal">
-            <div class="about-prose">
-              <p>
-                I hold a B.Tech in Computer Science and Engineering with a specialization in <strong>IoT &amp; Cyber Security</strong> from Annamacharya Institute of Technology &amp; Sciences, Tirupati.
-              </p>
-              <p>
-                Rather than limiting myself to a single silo, my project work bridges <strong>SOC &amp; threat detection</strong>, <strong>data analysis</strong>, <strong>applied AI/ML &amp; Generative AI</strong>, and <strong>full-stack application engineering</strong>. Building across these areas helps me understand both how systems fail under adversarial pressure and how reliable software turns analytical models into usable tools.
-              </p>
-              <p>
-                I am focused on continuous learning, clean implementation, and measurable outcomes — grounded in real code, reproducible experiments, and clear documentation.
-              </p>
-            </div>
-
-            <div class="edu-block">
-              <span class="edu-label">Education</span>
-              <div class="edu-degree">B.Tech in Computer Science &amp; Engineering (IoT &amp; Cyber Security)</div>
-              <div class="edu-meta">Annamacharya Institute of Technology &amp; Sciences, Tirupati</div>
-              <div class="edu-pill-row">
-                <span class="tag tag-accent">CGPA: 7.87 / 10</span>
-                <span class="tag">Bengaluru, India</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pillars-grid reveal">
-            <article class="pillar-card" data-accent="cyan">
-              <div class="pillar-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </div>
-              <h3>Cybersecurity</h3>
-              <p>Splunk SIEM monitoring, SPL investigation, phishing header/IOC analysis, insider threat modeling, and AML compliance prototypes.</p>
-            </article>
-
-            <article class="pillar-card" data-accent="blue">
-              <div class="pillar-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </div>
-              <h3>AI &amp; Machine Learning</h3>
-              <p>TF-IDF &amp; NLTK NLP pipelines, explainable candidate scoring, ensemble threat classification, Gemini NL-to-SQL, and execution-based evaluation.</p>
-            </article>
-
-            <article class="pillar-card" data-accent="cyan">
-              <div class="pillar-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-5"/></svg>
-              </div>
-              <h3>Data &amp; Analytics</h3>
-              <p>Data cleaning, exploratory analysis, sentiment-vs-performance correlation, SQLite/PostgreSQL querying, and academic reporting dashboards.</p>
-            </article>
-
-            <article class="pillar-card" data-accent="blue">
-              <div class="pillar-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              </div>
-              <h3>Software Development</h3>
-              <p>Full-stack MERN, Flask, and Django web apps with JWT/RBAC security, payment verification, REST APIs, and responsive interfaces.</p>
-            </article>
-          </div>
-        </div>
+        <div class="domains-stack" id="domainsStack"></div>
       </div>
     </section>
 
-    <!-- Projects Showcase -->
+    <!-- Canonical Project Portfolio -->
     <section class="section section-alt" id="projects" aria-labelledby="projects-heading">
       <div class="container">
         <div class="section-head reveal">
-          <span class="section-kicker">02 / Verified GitHub Projects</span>
-          <h2 class="section-title" id="projects-heading">Project Showcase</h2>
+          <span class="section-kicker">02 / Canonical Project Portfolio</span>
+          <h2 class="section-title" id="projects-heading">All Verified GitHub Projects</h2>
           <p class="section-desc">
-            Every accessible public project repository from <strong>github.com/saisreeja6905</strong> — inspected directly from READMEs, source code, dependency manifests, and real dashboard screenshots. Filter by career domain, technology, or keyword.
+            One canonical entry per verified public repository on <strong>github.com/saisreeja6905</strong>. Click <strong>Technical Details</strong> on any card to inspect its problem statement, objective, stack, implementation overview, key features, screenshots, verified results, and honest limitations.
           </p>
         </div>
 
@@ -308,17 +270,21 @@
         </div>
 
         <div class="projects-grid" id="projectsGrid" aria-live="polite"></div>
+
+        <div class="audit-note">
+          <strong>Repository audit transparency:</strong> 15 public repositories were audited on GitHub (13 active projects showcased above + this <code>portfolio</code> repo). <code>PocketPages</code> is currently an empty repository with no commits and is excluded until implemented. A separate <em>Sales Performance Dashboard</em> repository was not found among accessible public repositories and is intentionally omitted rather than invented.
+        </div>
       </div>
     </section>
 
-    <!-- Skills -->
+    <!-- Skills Grouped by Career Domain -->
     <section class="section" id="skills" aria-labelledby="skills-heading">
       <div class="container">
         <div class="section-head reveal">
           <span class="section-kicker">03 / Capabilities</span>
-          <h2 class="section-title" id="skills-heading">Technical Skills</h2>
+          <h2 class="section-title" id="skills-heading">Skills Grouped by Career Domain</h2>
           <p class="section-desc">
-            Grouped by practical discipline from verified coursework, internships, certifications, and project codebases — without arbitrary percentages or inflated ratings.
+            Technologies grounded in coursework, internships, certifications, and inspected repository code — without arbitrary percentage bars.
           </p>
         </div>
 
@@ -331,9 +297,9 @@
       <div class="container">
         <div class="section-head reveal">
           <span class="section-kicker">04 / Experience</span>
-          <h2 class="section-title" id="experience-heading">Internships &amp; Practical Exposure</h2>
+          <h2 class="section-title" id="experience-heading">Internship Experience</h2>
           <p class="section-desc">
-            Hands-on training spanning cybersecurity analysis, Generative AI applications, and full-stack MERN development.
+            Practical industry training spanning cybersecurity analysis, Generative AI applications, and full-stack MERN development.
           </p>
         </div>
 
@@ -341,14 +307,14 @@
       </div>
     </section>
 
-    <!-- Research & Publications -->
+    <!-- Research -->
     <section class="section" id="research" aria-labelledby="research-heading">
       <div class="container">
         <div class="section-head reveal">
           <span class="section-kicker">05 / Research</span>
-          <h2 class="section-title" id="research-heading">Research &amp; Publication</h2>
+          <h2 class="section-title" id="research-heading">Research Publication</h2>
           <p class="section-desc">
-            Peer-reviewed publication bridging cybersecurity threat detection and comparative ensemble machine learning.
+            Published work combining cybersecurity threat detection and comparative ensemble machine learning.
           </p>
         </div>
 
@@ -363,7 +329,7 @@
           <span class="section-kicker">06 / Credentials</span>
           <h2 class="section-title" id="certs-heading">Certifications</h2>
           <p class="section-desc">
-            Verified foundational and domain-specific credentials across cybersecurity, SIEM, AI, cloud computing, data analysis, and software development.
+            Verified credentials spanning cybersecurity, SIEM, generative AI, data analysis, Java programming, cloud fundamentals, and digital readiness.
           </p>
         </div>
 
@@ -371,20 +337,61 @@
       </div>
     </section>
 
-    <!-- Contact -->
-    <section class="section" id="contact" aria-labelledby="contact-heading">
+    <!-- Education & Downloadable Resume Section -->
+    <section class="section" id="resume" aria-labelledby="education-heading">
       <div class="container">
         <div class="section-head reveal">
-          <span class="section-kicker">07 / Connect</span>
-          <h2 class="section-title" id="contact-heading">Let’s build something secure and useful.</h2>
+          <span class="section-kicker">07 / Education &amp; Resume</span>
+          <h2 class="section-title" id="education-heading">Academic Background &amp; Resume</h2>
           <p class="section-desc">
-            Open to entry-level and internship opportunities across Cybersecurity, Data &amp; Analytics, AI/ML, and Software Development.
+            Prepared for recruiters hiring freshers across AI/ML, Cybersecurity, Software Engineering, and Data Analytics.
+          </p>
+        </div>
+
+        <div class="edu-resume-grid reveal">
+          <article class="info-card" id="education">
+            <span class="section-kicker">Education</span>
+            <h3>B.Tech in Computer Science &amp; Engineering</h3>
+            <p><strong style="color: var(--text);">Specialization:</strong> IoT &amp; Cyber Security</p>
+            <p><strong style="color: var(--text);">Institution:</strong> Annamacharya Institute of Technology &amp; Sciences, Tirupati</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-block-start: 0.35rem;">
+              <span class="tag tag-accent">CGPA: 7.87 / 10</span>
+              <span class="tag tag-cyan">Bengaluru, India</span>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <span class="section-kicker">Downloadable Resume</span>
+            <h3>Verified Profile Summary &amp; PDF Request</h3>
+            <p>
+              No standalone PDF resume file is currently committed to this repository. To avoid broken or fabricated links, you can preview and print/save the verified summary directly as a clean PDF or request the latest official PDF via email.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-block-start: auto;">
+              <button type="button" class="btn btn-primary btn-sm" id="sectionResumeBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                <span>Preview / Save PDF</span>
+              </button>
+              <a class="btn btn-secondary btn-sm" href="mailto:saisreeja6905@gmail.com?subject=Resume%20Request%20%E2%80%93%20Chindukuru%20Sai%20Sreeja">Request Official PDF</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section section-alt" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">08 / Contact</span>
+          <h2 class="section-title" id="contact-heading">Let’s connect for your next engineering or analyst role.</h2>
+          <p class="section-desc">
+            Open to fresher opportunities across AI/ML, Cybersecurity, Software Development, and Data Analytics.
           </p>
         </div>
 
         <div class="contact-grid">
           <div class="contact-card reveal">
-            <h3 style="font-family: var(--font-display); font-size: 1.18rem; font-weight: 600;">Direct Channels</h3>
+            <h3 style="font-family: var(--font-display); font-size: 1.16rem; font-weight: 650;">Direct Channels</h3>
             <div class="contact-list">
               <div class="contact-row">
                 <div class="contact-row-main">
@@ -425,13 +432,13 @@
                 <a class="btn btn-ghost btn-sm" href="https://github.com/saisreeja6905" target="_blank" rel="noopener noreferrer">Open</a>
               </div>
             </div>
-            <p class="composer-note">Based in Bengaluru, India · Available for full-time &amp; analyst/engineering roles.</p>
+            <p class="composer-note">Based in Bengaluru, India · Open to full-time fresher and analyst/engineering roles.</p>
           </div>
 
           <div class="composer-card reveal">
-            <h3 style="font-family: var(--font-display); font-size: 1.18rem; font-weight: 600; margin-block-end: 0.4rem;">Quick Email Draft</h3>
-            <p style="font-size: 0.87rem; color: var(--text-muted); margin-block-end: 1.15rem;">
-              Compose a message tailored to a role or project — opens directly in your email client.
+            <h3 style="font-family: var(--font-display); font-size: 1.16rem; font-weight: 650; margin-block-end: 0.35rem;">Quick Email Draft</h3>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin-block-end: 1.1rem;">
+              Select a target career track and compose a message directly in your email client.
             </p>
             <form class="composer-form" id="contactForm">
               <div class="field-row">
@@ -440,12 +447,12 @@
                   <input id="senderName" name="senderName" type="text" placeholder="Jane Doe" autocomplete="name" required>
                 </div>
                 <div class="field">
-                  <label for="roleTrack">Topic / Track</label>
+                  <label for="roleTrack">Career Track / Topic</label>
                   <select id="roleTrack" name="roleTrack">
-                    <option value="Cybersecurity / SOC Opportunity">Cybersecurity / SOC</option>
-                    <option value="AI / ML Engineering Opportunity">AI / ML Engineering</option>
-                    <option value="Data & Analytics Opportunity">Data &amp; Analytics</option>
-                    <option value="Software Development Opportunity">Software Development</option>
+                    <option value="AI/ML Engineer Opportunity">AI/ML Engineer</option>
+                    <option value="Cybersecurity / Security Engineer Opportunity">Cybersecurity / Security Engineer</option>
+                    <option value="Software Engineer (Python/Java) Opportunity">Software Engineer / Python or Java</option>
+                    <option value="Data Analyst Opportunity">Data Analyst</option>
                     <option value="Resume Request">Resume Request</option>
                     <option value="General Inquiry">General Inquiry</option>
                   </select>
@@ -456,7 +463,7 @@
                 <textarea id="messageBody" name="messageBody" placeholder="Share role details, project context, or a good time to connect..." required></textarea>
               </div>
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem;">
-                <span class="composer-note">Uses your local mail app (mailto:). No fake form backend.</span>
+                <span class="composer-note">Opens your local mail app (mailto:). No fake backend submission.</span>
                 <button type="submit" class="btn btn-primary">
                   <span>Compose Email</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
@@ -471,9 +478,10 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© 2026 Chindukuru Sai Sreeja · Built from verified GitHub repositories.</p>
+      <p>© 2026 Chindukuru Sai Sreeja · AI/ML | Cybersecurity | Software Engineering | Data Analytics</p>
       <div class="footer-links">
         <a href="#top">Top</a>
+        <a href="#domains">Domains</a>
         <a href="#projects">Projects</a>
         <a href="https://github.com/saisreeja6905" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://linkedin.com/in/saisreejachindukuru" target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -482,7 +490,7 @@
     </div>
   </footer>
 
-  <!-- Mobile Navigation Drawer Dialog -->
+  <!-- Mobile Navigation Drawer -->
   <dialog class="mobile-nav-dialog" id="mobileNavDialog" closedby="any" aria-labelledby="mobileNavTitle">
     <div class="dialog-head">
       <h1 id="mobileNavTitle">Navigation</h1>
@@ -493,26 +501,30 @@
     <div class="dialog-body">
       <nav aria-label="Mobile navigation">
         <ul class="mobile-nav-list" id="mobileNavLinks">
-          <li><a href="#about">About</a></li>
-          <li><a href="#projects">Projects (13)</a></li>
+          <li><a href="#domain-ai-ml">01 · AI &amp; Machine Learning</a></li>
+          <li><a href="#domain-cybersecurity">02 · Cybersecurity</a></li>
+          <li><a href="#domain-software">03 · Software Engineering</a></li>
+          <li><a href="#domain-data">04 · Data Analytics</a></li>
+          <li><a href="#projects">All Projects (13)</a></li>
           <li><a href="#skills">Skills</a></li>
           <li><a href="#experience">Experience</a></li>
           <li><a href="#research">Research</a></li>
           <li><a href="#certifications">Certifications</a></li>
+          <li><a href="#resume">Education &amp; Resume</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
-      <button type="button" class="btn btn-primary" id="mobileResumeBtn" style="margin-block-start: auto;">Resume Summary</button>
+      <button type="button" class="btn btn-primary" id="mobileResumeBtn" style="margin-block-start: auto;">Preview / Save Resume PDF</button>
     </div>
   </dialog>
 
-  <!-- Project Details Dialog -->
+  <!-- Canonical Project Details Dialog -->
   <dialog id="projectDialog" closedby="any" aria-labelledby="projectDialogTitle">
     <div class="dialog-head">
       <div>
         <div class="project-domain-tag" id="projectDialogMeta" style="margin-block-end: 0.35rem;"></div>
         <h1 id="projectDialogTitle">Project Title</h1>
-        <p id="projectDialogSubtitle" style="font-size: 0.88rem; color: var(--text-muted); margin-block-start: 0.25rem;"></p>
+        <p id="projectDialogSubtitle" style="font-size: 0.86rem; color: var(--text-muted); margin-block-start: 0.25rem;"></p>
       </div>
       <button type="button" class="dialog-close" data-close-dialog="projectDialog" aria-label="Close project details">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -520,18 +532,18 @@
     </div>
     <div class="dialog-body" id="projectDialogBody"></div>
     <div class="dialog-foot">
-      <span style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-subtle);" id="projectDialogScope"></span>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+      <span style="font-family: var(--font-mono); font-size: 0.73rem; color: var(--text-subtle);" id="projectDialogScope"></span>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
         <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="projectDialog">Close</button>
         <a class="btn btn-primary btn-sm" id="projectDialogRepoLink" href="https://github.com/saisreeja6905" target="_blank" rel="noopener noreferrer">
-          <span>View on GitHub</span>
+          <span>GitHub Repository</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
         </a>
       </div>
     </div>
   </dialog>
 
-  <!-- Resume Summary Dialog (honest, print-ready, no fake PDF file) -->
+  <!-- Resume Summary Dialog -->
   <dialog id="resumeDialog" closedby="any" aria-labelledby="resumeDialogTitle">
     <div class="dialog-head">
       <div>
@@ -544,20 +556,19 @@
     </div>
     <div class="dialog-body">
       <div class="resume-notice">
-        No standalone PDF resume file is currently stored in this GitHub repository. Rather than linking to a missing file, you can print or save this verified summary as PDF, or request the latest official PDF directly via email.
+        No standalone PDF resume file is currently committed to this repository. Use <strong>Print / Save as PDF</strong> to export this verified summary immediately, or request the latest official PDF via email.
       </div>
       <div class="resume-sheet" id="resumeSheet"></div>
     </div>
     <div class="dialog-foot">
       <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="resumeDialog">Close</button>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
         <button type="button" class="btn btn-secondary btn-sm" id="printResumeBtn">Print / Save as PDF</button>
         <a class="btn btn-primary btn-sm" href="mailto:saisreeja6905@gmail.com?subject=Resume%20Request%20%E2%80%93%20Chindukuru%20Sai%20Sreeja">Request Official PDF</a>
       </div>
     </div>
   </dialog>
 
-  <!-- Live Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/app.js"></script>
